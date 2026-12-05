@@ -80,6 +80,10 @@ function Home() {
     showToast(`تم حذف ${getCartLineLabel(item)} من السلة.`, 'success')
   }
 
+  function handleReplaceCart(nextItems) {
+    setCartItems(Array.isArray(nextItems) ? nextItems : [])
+  }
+
   function handleClearCart() {
     if (cartSummary.items.length === 0) return
 
@@ -126,6 +130,7 @@ function Home() {
         onIncrease={handleIncreaseQuantity}
         onDecrease={handleDecreaseQuantity}
         onRemove={handleRemoveItem}
+        onReplaceCart={handleReplaceCart}
         onClearCart={handleClearCart}
         onBrowseMenu={handleBrowseMenu}
         showToast={showToast}
@@ -137,3 +142,4 @@ function Home() {
 }
 
 export default Home
+

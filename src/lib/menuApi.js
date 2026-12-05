@@ -231,6 +231,7 @@ export const REQUIRED_MENU_CATEGORIES = [
   { name: 'بوكسات اللمة الحلوة', slug: 'sweet-gathering-boxes', sort_order: 6 },
   { name: 'وجبات الفراخ واللحوم', slug: 'chicken-meat-meals', sort_order: 7 },
   { name: 'التسويات الخارجية والشوي', slug: 'outdoor-grill', sort_order: 8 },
+  { name: 'أطباق بالكيلو', slug: 'kilo-dishes', sort_order: 9 },
 ]
 
 export const SANDWICHES_CATEGORY_ID = '8682e8a5-f665-4023-a6ec-044b7f5efd8d'
@@ -244,6 +245,7 @@ export const SWEET_BOXES_CATEGORY_ID = 'f678db0a-65e9-43d5-bfea-bd48e27e3280'
 
 export const REQUIRED_SANDWICH_PRODUCTS = [
   { name: 'بانيه', base_price: 40 },
+  { name: 'سندوتش بطاطس فينو', base_price: 40 },
   { name: 'زنجر', base_price: 60 },
   { name: 'كرنشي', base_price: 60 },
   { name: 'فاهيتا', base_price: 65 },
@@ -257,29 +259,25 @@ export const REQUIRED_SANDWICH_PRODUCTS = [
   { name: 'سجق إسكندراني', base_price: 50 },
   { name: 'حواوشي', base_price: 25 },
   { name: 'كباب حلة', base_price: 65 },
-  { name: 'داود باشا', base_price: 65 },
-  { name: 'روزبيف', base_price: 65 },
   { name: 'كلاسيك برجر', base_price: 80 },
 ]
 
 export const REQUIRED_CREPE_PRODUCTS = [
   { name: 'كريب بطاطس', base_price: 50 },
   { name: 'بانيه', base_price: 60 },
-  { name: 'زنجر', base_price: 80 },
-  { name: 'كرنشي', base_price: 80 },
-  { name: 'فاهيتا', base_price: 90 },
-  { name: 'شيش طاووق', base_price: 90 },
-  { name: 'شاورما', base_price: 90 },
+  { name: 'زنجر', base_price: 85 },
+  { name: 'كرنشي', base_price: 85 },
+  { name: 'فاهيتا', base_price: 95 },
+  { name: 'شيش طاووق', base_price: 95 },
+  { name: 'شاورما', base_price: 95 },
   { name: 'كوردون بلو', base_price: 90 },
-  { name: 'ميكس فراخ', base_price: 90 },
-  { name: 'كونو دجاج', base_price: 100 },
-  { name: 'كونو العالمي', base_price: 120 },
-  { name: 'داوود باشا', base_price: 95 },
+  { name: 'ميكس فراخ', base_price: 100 },
+  { name: 'كونو دجاج', base_price: 110 },
+  { name: 'كونو العالمي', base_price: 125 },
   { name: 'كفتة', base_price: 90 },
   { name: 'كبدة', base_price: 70 },
   { name: 'سوسيس', base_price: 60 },
   { name: 'سجق', base_price: 90 },
-  { name: 'روزبيف', base_price: 95 },
   { name: 'كباب حلة', base_price: 95 },
   { name: 'ميكس اللحوم', base_price: 90 },
   { name: 'كونو اللحوم', base_price: 100 },
@@ -298,7 +296,7 @@ export const REQUIRED_PIZZA_PRODUCTS = [
 ]
 
 export const REQUIRED_PASTA_PRODUCTS = [
-  { name: 'مكرونة بشاميل', base_price: 60 },
+  { name: 'مكرونة بشاميل', base_price: 75 },
   { name: 'مكرونة نجرسكو', base_price: 75 },
   { name: 'مكرونة بانيه / زنجر', base_price: 70 },
   { name: 'مكرونة كرنشي / فاهيتا', base_price: 75 },
@@ -306,37 +304,35 @@ export const REQUIRED_PASTA_PRODUCTS = [
   { name: 'مكرونة كوردون بلو', base_price: 80 },
   { name: 'مكرونة ميكس فراخ', base_price: 85 },
   { name: 'مكرونة ألفريدو', base_price: 80 },
-  { name: 'مكرونة بالكبدة', base_price: 60 },
-  { name: 'مكرونة سجق', base_price: 65 },
-  { name: 'مكرونة بالكفتة', base_price: 65 },
-  { name: 'مكرونة سوسيس', base_price: 60 },
-  { name: 'مكرونة روزبيف', base_price: 75 },
-  { name: 'مكرونة كباب حلة', base_price: 75 },
-  { name: 'مكرونة داود باشا', base_price: 70 },
-  { name: 'مكرونة ميكس اللحوم', base_price: 85 },
+  { name: 'مكرونة بالكبدة', base_price: 70 },
+  { name: 'مكرونة سجق', base_price: 70 },
+  { name: 'مكرونة بالكفتة', base_price: 70 },
+  { name: 'مكرونة سوسيس', base_price: 70 },
+  { name: 'مكرونة كباب حلة', base_price: 80 },
+  { name: 'مكرونة ميكس اللحوم', base_price: 90 },
 ]
 
 export const REQUIRED_RIZZO_PRODUCTS = [
   { name: 'طبق رز سادة', base_price: 30 },
-  { name: 'ريزو فراخ / بانيه', base_price: 65 },
-  { name: 'ريزو كرنشي / زنجر', base_price: 70 },
-  { name: 'ريزو شاورما / فاهيتا', base_price: 75 },
-  { name: 'ريزو شيش طاووق', base_price: 75 },
-  { name: 'ريزو كوردون بلو', base_price: 80 },
-  { name: 'ريزو كفتة', base_price: 65 },
-  { name: 'ريزو كبدة', base_price: 65 },
-  { name: 'ريزو سوسيس', base_price: 65 },
-  { name: 'ريزو داود باشا', base_price: 75 },
-  { name: 'ريزو كباب حلة', base_price: 75 },
-  { name: 'ريزو سجق', base_price: 70 },
-  { name: 'ريزو روزبيف', base_price: 75 },
+  { name: 'ريزو بانيه', base_price: 70 },
+  { name: 'ريزو كرنشي', base_price: 75 },
+  { name: 'ريزو زنجر', base_price: 75 },
+  { name: 'ريزو شاورما', base_price: 80 },
+  { name: 'ريزو فاهيتا', base_price: 80 },
+  { name: 'ريزو شيش طاووق', base_price: 80 },
+  { name: 'ريزو كوردون بلو', base_price: 85 },
+  { name: 'ريزو كفتة', base_price: 75 },
+  { name: 'ريزو كبدة', base_price: 70 },
+  { name: 'ريزو سوسيس', base_price: 70 },
+  { name: 'ريزو كباب حلة', base_price: 80 },
+  { name: 'ريزو سجق', base_price: 80 },
 ]
 
 export const REQUIRED_CHICKEN_MEAT_MEAL_PRODUCTS = [
-  { name: 'فراخ بالبطاطس (ربع)', base_price: 75 },
-  { name: 'فراخ بالبطاطس (نصف)', base_price: 140 },
-  { name: 'فراخ مشوية (ربع)', base_price: 80 },
-  { name: 'فراخ مشوية (نصف)', base_price: 150 },
+  { name: 'فراخ بالبطاطس (ربع)', base_price: 90 },
+  { name: 'فراخ بالبطاطس (نصف)', base_price: 175 },
+  { name: 'فراخ مشوية (ربع)', base_price: 85 },
+  { name: 'فراخ مشوية (نصف)', base_price: 160 },
   { name: 'وجبة شيش طاووق', base_price: 120 },
   { name: 'وجبة كريسبي', base_price: 125 },
   { name: 'وجبة كوردون', base_price: 125 },
@@ -344,7 +340,6 @@ export const REQUIRED_CHICKEN_MEAT_MEAL_PRODUCTS = [
   { name: 'وجبة سجق', base_price: 110 },
   { name: 'وجبة كبدة', base_price: 110 },
   { name: 'وجبة كباب حلة', base_price: 125 },
-  { name: 'وجبة داود باشا', base_price: 125 },
   { name: 'ميكس العالمي', base_price: 140 },
 ]
 
@@ -357,9 +352,19 @@ export const REQUIRED_OUTDOOR_GRILL_PRODUCTS = [
 
 export const REQUIRED_SWEET_BOX_PRODUCTS = [
   { name: 'بوكس الشعب', base_price: 130, description: '1 كبدة + 1 كفتة + 1 سجق + 1 حلو + بطاطس' },
-  { name: 'بوكس الصحاب', base_price: 390, description: '3 روزبيف + 3 سجق + 3 كباب حلة + 3 شيش طاووق + 3 حلو + 3 بانيه' },
+  { name: 'بوكس الصحاب', base_price: 390, description: '3 سجق + 3 كباب حلة + 3 شيش طاووق + 3 حلو + 3 بانيه' },
   { name: 'بوكس التوينز', base_price: 290, description: '2 كرنشي + 2 كوردون بلو + 2 كفتة + 2 حلو' },
   { name: 'بوكس ميكسي', base_price: 250, description: 'ميكس حواوشي + كرنشي رانش + كفتة فاهيتا + بطاطس' },
+]
+
+export const KILO_CATEGORY_ID = '8cf877df-fa2b-4887-83c8-468a1ff21203'
+export const REQUIRED_KILO_PRODUCTS = [
+  { name: '1 كجم كفتة', base_price: 450 },
+  { name: '1 كجم لحمة محمرة بالزبدة', base_price: 500 },
+  { name: '1 كجم فاهيتا', base_price: 400 },
+  { name: '1 كجم كبدة إسكندراني', base_price: 400 },
+  { name: 'فرخة مشوية كاملة', base_price: 320 },
+  { name: '1 كجم أرز بسمتي', base_price: 100 },
 ]
 
 export async function ensureRequiredSandwichProducts() {
@@ -709,6 +714,10 @@ export async function ensureRequiredOutdoorGrillProducts() {
 
 export async function ensureRequiredSweetBoxProducts() {
   return ensureSimpleRequiredProducts(SWEET_BOXES_CATEGORY_ID, REQUIRED_SWEET_BOX_PRODUCTS)
+}
+
+export async function ensureRequiredKiloProducts() {
+  return ensureSimpleRequiredProducts(KILO_CATEGORY_ID, REQUIRED_KILO_PRODUCTS)
 }
 
 export async function ensureRequiredMenuCategories(existingCategories) {

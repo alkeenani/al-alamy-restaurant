@@ -23,6 +23,7 @@ function CartDrawer({
   onIncrease,
   onDecrease,
   onRemove,
+  onReplaceCart,
   onClearCart,
   onBrowseMenu,
   showToast,
@@ -191,6 +192,7 @@ function CartDrawer({
               <CheckoutForm
                 items={items}
                 total={total}
+                onReplaceCart={onReplaceCart}
                 showToast={showToast}
               />
             </>

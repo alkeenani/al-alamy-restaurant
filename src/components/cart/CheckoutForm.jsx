@@ -5,6 +5,7 @@ import {
   buildWhatsAppUrl,
 } from '../../lib/whatsapp.js'
 import { fetchPublicMenu } from '../../lib/menuApi.js'
+import { revalidateCartItems } from '../../lib/cart.js'
 import { WhatsAppIcon } from '../common/Icons.jsx'
 import './CheckoutForm.css'
 
@@ -56,30 +57,30 @@ function validate(form) {
   const errors = {}
 
   if (form.fullName.trim().length < 3) {
-    errors.fullName = 'يرجى إدخال الاسم بالكامل (3 أحرف على الأقل).'
+    errors.fullName = 'من فضلك اكتب الاسم بالكامل (3 أحرف على الأقل).'
   }
 
   if (!form.primaryPhone.trim()) {
     errors.primaryPhone = 'رقم الموبايل الأساسي مطلوب.'
   } else if (!phonePattern.test(form.primaryPhone.trim())) {
-    errors.primaryPhone = 'أدخل رقم موبايل مصري صحيح من 11 رقمًا يبدأ بـ 01.'
+    errors.primaryPhone = 'اكتب رقم موبايل مصري صحيح مكون من 11 رقم ويبدأ بـ 01.'
   }
 
   if (
     form.secondaryPhone.trim() &&
     !phonePattern.test(form.secondaryPhone.trim())
   ) {
-    errors.secondaryPhone = 'أدخل رقم موبايل مصري صحيح من 11 رقمًا يبدأ بـ 01.'
+    errors.secondaryPhone = 'اكتب رقم الموبايل الإضافي صحيح مكون من 11 رقم ويبدأ بـ 01.'
   }
 
   if (form.address.trim().length < 10) {
-    errors.address = 'يرجى كتابة العنوان بالتفصيل (10 أحرف على الأقل).'
+    errors.address = 'من فضلك اكتب العنوان بالتفصيل (10 أحرف على الأقل).'
   }
 
   return errors
 }
 
-function CheckoutForm({ items, showToast }) {
+function CheckoutForm({ items, onReplaceCart, showToast }) {
   const [form, setForm] = useState(() => ({ ...initialForm, ...(readSavedCustomerInfo() || {}) }))
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('')
@@ -128,37 +129,47 @@ function CheckoutForm({ items, showToast }) {
     try {
       const { data, error } = await fetchPublicMenu()
       if (error || !data) {
-        showToast('تعذر التحقق من توفر المنتجات الآن. حاول مرة أخرى.', 'error')
+        showToast('تعذر التحقق من أسعار الطلب الآن. حاول مرة أخرى.', 'error')
         setStatus('')
         return
       }
 
-      const orderableIds = new Set((data.products || []).filter(p => p.isOrderable !== false).map(p => p.id))
-      const invalidItems = (items || []).filter((it) => !orderableIds.has(it.productId))
-
-      if (invalidItems.length > 0) {
-        const msg = 'بعض المنتجات في السلة أصبحت غير متوفرة أو مخفية. يرجى تحديث السلة قبل إتمام الطلب.'
-        showToast(msg, 'error')
-        setStatus(msg)
-        return
-      }
-
       if (!items || items.length === 0) {
-        const msg = 'لا توجد منتجات متاحة للطلب في السلة.'
+        const msg = 'لا يمكن إرسال طلب فارغ. أضف منتجات إلى السلة.'
         showToast(msg, 'error')
         setStatus(msg)
         return
       }
 
-      const orderMessage = buildOrderMessageText({ customer: form, items })
+      const validation = revalidateCartItems(items, data.products || [])
+
+      if (!validation.ok || validation.changed) {
+        if (typeof onReplaceCart === 'function') {
+          onReplaceCart(validation.items)
+        }
+
+        const hasUnavailable = validation.issues.some((i) => i.type === 'unavailable' || i.type === 'option-unavailable' || i.type === 'invalid-price' || i.type === 'invalid-quantity')
+        const hasPriceChange = validation.changed && !hasUnavailable
+        const msg = hasUnavailable
+          ? 'بعض المنتجات أو الخيارات لم تعد متاحة أو تغير سعرها. راجع السلة بعد التحديث ثم أعد الإرسال.'
+          : hasPriceChange
+            ? 'تم تحديث أسعار/تفاصيل بعض المنتجات في السلة حسب أحدث بيانات المنيو. راجع السلة ثم اضغط إرسال مرة أخرى.'
+            : 'تم تحديث السلة حسب أحدث بيانات المنيو. راجع السلة ثم أعد الإرسال.'
+        showToast(msg, 'error')
+        setStatus(msg)
+        return
+      }
+
+      const validatedItems = validation.items
+      const orderMessage = buildOrderMessageText({ customer: form, items: validatedItems })
       const whatsappUrl = buildWhatsAppUrl(
         restaurantInfo.whatsappInternational,
         orderMessage,
       )
 
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
-      setStatus('تم تجهيز رسالة الطلب وفتح واتساب. إذا لم تُفتح النافذة، يرجى السماح بالنوافذ المنبثقة ثم المحاولة مرة أخرى.')
-      showToast('تم تجهيز الطلب وفتح واتساب.', 'success')
+      setStatus('تم تجهيز رسالة الطلب على واتساب. إذا لم تفتح المحادثة تلقائياً تأكد من السماح بالنوافذ المنبثقة في المتصفح ثم جرّب مرة أخرى.')
+      showToast('تم تجهيز الرسالة على واتساب.', 'success')
     } finally {
       setSubmitting(false)
     }
@@ -175,12 +186,12 @@ function CheckoutForm({ items, showToast }) {
       <div className="checkout-form__heading">
         <p className="checkout-form__eyebrow">بيانات التوصيل</p>
         <h3 className="checkout-form__title" id="checkout-title">
-          إتمام الطلب
+          إكمال الطلب
         </h3>
         <p className="checkout-form__description">
-          أدخل بياناتك للتواصل ثم أرسل الطلب مباشرة عبر واتساب.
+          اكتب بياناتك وبعدين هنفتح رسالة واتساب جاهزة بالطلب.
         </p>
-        <p className="checkout-form__saved-note">بياناتك محفوظة على جهازك لتسهيل طلبك القادم.</p>
+        <p className="checkout-form__saved-note">بياناتك الأساسية يتم حفظها تلقائيًا لطلبك القادم.</p>
       </div>
 
       <div className="checkout-form__fields">
@@ -322,7 +333,7 @@ function CheckoutForm({ items, showToast }) {
           <textarea
             id="notes"
             name="notes"
-            placeholder="أي تعليمات خاصة أو ملاحظات"
+            placeholder="أي ملاحظات خاصة زي التوابل"
             rows="2"
             value={form.notes}
             onChange={handleChange}
@@ -332,10 +343,10 @@ function CheckoutForm({ items, showToast }) {
 
       <button type="submit" className="checkout-form__submit" disabled={submitting}>
         <WhatsAppIcon size={18} />
-        <span>{submitting ? 'جارٍ التحقق...' : 'إرسال الطلب عبر واتساب'}</span>
+        <span>{submitting ? 'جاري التحقق...' : 'إرسال الطلب عبر واتساب'}</span>
       </button>
       <p className="checkout-form__note">
-        سيتم فتح واتساب مع رسالة جاهزة بالتفاصيل. إذا لم يفتح تلقائيًا راجع إعدادات المتصفح.
+        بعد الضغط هتفتح رسالة جاهزة بالمعلومات. مش هنرسل الطلب لحد إلا بعد ما تضغط إرسال في واتساب.
       </p>
       {status ? (
         <p className="checkout-form__status" role="status">

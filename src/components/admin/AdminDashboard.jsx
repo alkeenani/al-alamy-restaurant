@@ -11,6 +11,7 @@ import {
   ensureRequiredRizzoProducts,
   ensureRequiredSandwichProducts,
   ensureRequiredSweetBoxProducts,
+  ensureRequiredKiloProducts,
   fetchAdminMenuData,
   mapSupabaseError,
 } from '../../lib/menuApi.js'
@@ -32,6 +33,7 @@ export default function AdminDashboard({ user, onLogout }) {
   const [chickenMeatMealsEnsured, setChickenMeatMealsEnsured] = useState(false)
   const [outdoorGrillProductsEnsured, setOutdoorGrillProductsEnsured] = useState(false)
   const [sweetBoxProductsEnsured, setSweetBoxProductsEnsured] = useState(false)
+  const [kiloProductsEnsured, setKiloProductsEnsured] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const { toasts, showToast } = useToasts()
   const autoRefreshStarted = useRef(false)
@@ -141,6 +143,7 @@ export default function AdminDashboard({ user, onLogout }) {
         { done: chickenMeatMealsEnsured, setDone: setChickenMeatMealsEnsured, fn: ensureRequiredChickenMeatMealProducts, label: 'وجبات الفراخ واللحوم' },
         { done: outdoorGrillProductsEnsured, setDone: setOutdoorGrillProductsEnsured, fn: ensureRequiredOutdoorGrillProducts, label: 'منتجات التسويات والشوي' },
         { done: sweetBoxProductsEnsured, setDone: setSweetBoxProductsEnsured, fn: ensureRequiredSweetBoxProducts, label: 'بوكسات اللمة الحلوة' },
+        { done: kiloProductsEnsured, setDone: setKiloProductsEnsured, fn: ensureRequiredKiloProducts, label: 'أطباق بالكيلو' },
       ]
 
       for (const step of remainingSyncs) {
@@ -193,6 +196,7 @@ export default function AdminDashboard({ user, onLogout }) {
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
+
 
   // lazy load when entering data tabs
   async function handleTab(next) {
@@ -265,12 +269,7 @@ export default function AdminDashboard({ user, onLogout }) {
 
           {tab === 'overview' && (
             <div className="admin-overview">
-              {!loadedOnce && !loading ? (
-                <div className="admin-empty">اضغط "تحديث البيانات" لتحميل الإحصائيات.</div>
-              ) : loading ? (
-                <div className="admin-empty">جاري تحميل البيانات…</div>
-              ) : (
-                <div className="admin-stats">
+              <div className="admin-stats">
                   <div className="admin-stat"><span className="admin-stat__label">الأقسام (الكل)</span><strong className="admin-stat__value">{stats.categories}</strong></div>
                   <div className="admin-stat"><span className="admin-stat__label">الأقسام الظاهرة</span><strong className="admin-stat__value">{stats.visibleCategories}</strong></div>
                   <div className="admin-stat"><span className="admin-stat__label">الأقسام المتاحة</span><strong className="admin-stat__value">{stats.availableCategories}</strong></div>
@@ -278,7 +277,6 @@ export default function AdminDashboard({ user, onLogout }) {
                   <div className="admin-stat"><span className="admin-stat__label">المنتجات الظاهرة</span><strong className="admin-stat__value">{stats.visibleProducts}</strong></div>
                   <div className="admin-stat"><span className="admin-stat__label">المنتجات المتاحة</span><strong className="admin-stat__value">{stats.availableProducts}</strong></div>
                 </div>
-              )}
               <div className="admin-note">تحكم مستقل في الظهور والتوفر للأقسام والمنتجات. التغييرات تُحفظ مباشرة في قاعدة البيانات وتنعكس على الموقع بعد التحديث.</div>
             </div>
           )}
