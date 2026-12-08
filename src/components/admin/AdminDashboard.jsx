@@ -17,6 +17,7 @@ import {
 } from '../../lib/menuApi.js'
 import CategoriesManager from './CategoriesManager.jsx'
 import ProductsManager from './ProductsManager.jsx'
+import RestaurantStatusManager from './RestaurantStatusManager.jsx'
 import './AdminDashboard.css'
 
 export default function AdminDashboard({ user, onLogout }) {
@@ -269,6 +270,8 @@ export default function AdminDashboard({ user, onLogout }) {
 
           {tab === 'overview' && (
             <div className="admin-overview">
+              <RestaurantStatusManager showToast={showToast} />
+
               <div className="admin-stats">
                   <div className="admin-stat"><span className="admin-stat__label">الأقسام (الكل)</span><strong className="admin-stat__value">{stats.categories}</strong></div>
                   <div className="admin-stat"><span className="admin-stat__label">الأقسام الظاهرة</span><strong className="admin-stat__value">{stats.visibleCategories}</strong></div>
@@ -277,7 +280,7 @@ export default function AdminDashboard({ user, onLogout }) {
                   <div className="admin-stat"><span className="admin-stat__label">المنتجات الظاهرة</span><strong className="admin-stat__value">{stats.visibleProducts}</strong></div>
                   <div className="admin-stat"><span className="admin-stat__label">المنتجات المتاحة</span><strong className="admin-stat__value">{stats.availableProducts}</strong></div>
                 </div>
-              <div className="admin-note">تحكم مستقل في الظهور والتوفر للأقسام والمنتجات. التغييرات تُحفظ مباشرة في قاعدة البيانات وتنعكس على الموقع بعد التحديث.</div>
+              <div className="admin-note">تغيير حالة استقبال الطلبات يؤثر على موقع العملاء فورًا بعد الحفظ. المنتجات المخفية لا تظهر للعملاء، والمنتجات غير المتاحة تظهر كغير متاحة.</div>
             </div>
           )}
 

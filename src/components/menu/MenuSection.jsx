@@ -7,8 +7,8 @@ import './MenuSection.css'
 const INQUIRY_ONLY_SERVICES = [
   {
     id: 'inquiry-outdoor-external-meals',
-    name: 'شواء خارجي ووجبات خارج القائمة',
-    description: 'خدمة شواء ووجبات حسب الطلب. السعر يُحدد عند الاستفسار عبر واتساب.',
+    name: 'عمل وجبات خارجية لغير أصناف المطبخ',
+    description: 'يتم تجهيز الوجبات حسب الطلب. تواصل معنا عبر واتساب لمعرفة التفاصيل.',
     category: OUTDOOR_GRILL_CATEGORY_ID,
     categoryId: OUTDOOR_GRILL_CATEGORY_ID,
     isInquiryOnly: true,
@@ -21,6 +21,7 @@ function MenuSection({
   onAddToCart,
   onIncreaseQuantity,
   onDecreaseQuantity,
+  restaurantStatus,
 }) {
   const [activeCategory, setActiveCategory] = useState('')
   const [menuCategories, setMenuCategories] = useState([])
@@ -68,20 +69,34 @@ function MenuSection({
     ? mergedProducts.filter((product) => product.category === effectiveActiveCategory)
     : []
 
+  const statusState = restaurantStatus?.state || 'loading'
+  const closedMessage = restaurantStatus?.closedMessage || ''
+
   return (
     <section className="menu-section" id="menu" aria-labelledby="menu-title">
       <div className="container">
         <div className="menu-section__intro">
           <div>
-            <p className="menu-section__eyebrow">قائمتنا</p>
+            <p className="menu-section__eyebrow">المنيو</p>
             <h2 className="menu-section__title" id="menu-title">
-              اختر طلبك
+              اطلب دلوقتي
             </h2>
           </div>
         </div>
 
+        {statusState === 'closed' ? (
+          <p className="menu-section__notice menu-section__notice--closed" role="status">
+            <strong>المطعم مغلق حاليًا.</strong> {closedMessage}
+          </p>
+        ) : null}
+        {statusState === 'unknown' ? (
+          <p className="menu-section__notice menu-section__notice--warning" role="status">
+            تعذر التحقق من حالة استقبال الطلبات الآن. يمكنك تصفح المنيو، لكن لا يمكن إرسال الطلب مؤقتًا.
+          </p>
+        ) : null}
+
         {loading ? (
-          <p className="menu-section__notice" role="status">جاري تحميل القائمة…</p>
+          <p className="menu-section__notice" role="status">جاري تحميل المنتجات...</p>
         ) : error ? (
           <p className="menu-section__notice" role="alert">{error}</p>
         ) : (
@@ -93,11 +108,11 @@ function MenuSection({
             />
             {categoryUnavailable ? (
               <p className="menu-section__notice menu-section__notice--warning" role="status">
-                هذا القسم ظاهر للعرض لكنه <strong>غير متوفر حاليًا</strong>، ولا يمكن الطلب منه مؤقتًا.
+                هذا القسم متاح للعرض فقط لكنه <strong>غير متاح للطلب</strong> حاليًا. يمكنك تصفح منتجاته الآن.
               </p>
             ) : null}
             <p className="visually-hidden" aria-live="polite">
-              {displayedProducts.length} صنفاً معروضاً
+              {displayedProducts.length} منتجات معروضة
             </p>
             {displayedProducts.length ? (
               <div className="product-grid">
@@ -109,11 +124,12 @@ function MenuSection({
                     onAddToCart={onAddToCart}
                     onIncreaseQuantity={onIncreaseQuantity}
                     onDecreaseQuantity={onDecreaseQuantity}
+                    restaurantStatus={restaurantStatus}
                   />
                 ))}
               </div>
             ) : (
-              <p className="menu-section__notice" role="status">لا توجد منتجات متاحة حالياً.</p>
+              <p className="menu-section__notice" role="status">لا توجد منتجات متاحة حاليًا.</p>
             )}
           </>
         )}

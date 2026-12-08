@@ -132,3 +132,19 @@
 @media (min-width:1440px){.admin-shell__layout{grid-template-columns:260px minmax(0,1fr)}.admin-shell__sidebar{padding:1rem}.admin-shell__title{font-size:1.4rem}.admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* ensure inputs/buttons comfortable touch everywhere */
 .admin-shell__navbtn,.admin-btn,.admin-shell__menu-toggle,.admin-shell__close-nav{touch-action:manipulation}
+
+/* Restaurant operating status */
+.admin-overview{display:grid;gap:1rem}
+.admin-status-card{margin-top:0}
+.admin-status-card__head{display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:.75rem}
+.admin-status-card__summary{color:var(--color-text);margin:0 0 .75rem;line-height:1.7}
+.admin-status-card__actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.admin-status-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.35rem .75rem;border-radius:999px;font-size:.85rem;font-weight:800;border:1px solid transparent;white-space:nowrap}
+.admin-status-badge__dot{width:.6rem;height:.6rem;border-radius:50%;background:currentColor;flex:0 0 auto}
+.admin-status-badge--open{background:var(--color-primary-soft);color:var(--color-primary);border-color:color-mix(in srgb,var(--color-primary) 20%, transparent)}
+.admin-status-badge--closed{background:var(--color-danger-soft);color:var(--color-danger);border-color:color-mix(in srgb,var(--color-danger) 20%, transparent)}
+.admin-btn--danger-solid{background:var(--color-danger);border-color:var(--color-danger);color:#fff}
+.admin-btn--danger-solid:hover{background:#9f1f16;border-color:#9f1f16;color:#fff}
+
+.admin-status-badge--unknown{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+.admin-status-card__error{padding:.25rem 0}

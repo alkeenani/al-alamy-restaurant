@@ -17,17 +17,24 @@ function ProductCard({
   onAddToCart,
   onIncreaseQuantity,
   onDecreaseQuantity,
+  restaurantStatus,
 }) {
   const [selections, setSelections] = useState({})
   const isInquiryOnly = !!product.isInquiryOnly
   const optionGroups = isInquiryOnly ? [] : getProductOptionGroups(product)
   const hasSizeGroup = optionGroups.some((group) => group.kind === 'size')
+  const restaurantState = restaurantStatus?.state || 'loading'
+  const acceptingOrders = restaurantState === 'open'
+  const orderingBlockedMessage =
+    restaurantState === 'closed'
+      ? (restaurantStatus?.closedMessage || 'المطعم مغلق حاليًا ولا نستقبل طلبات.')
+      : 'جارٍ التحقق من حالة المطعم. لا يمكن استقبال الطلبات الآن.'
   const isOrderable = product.isOrderable !== false
   const categoryUnavailable = product.categoryAvailable === false
   const priceQuote = isInquiryOnly
     ? { isValid: false, price: null, selectedOptions: [], missingGroups: [], message: '' }
     : getProductPriceQuote(product, selections)
-  const canAdd = !isInquiryOnly && isOrderable && priceQuote.isValid
+  const canAdd = !isInquiryOnly && isOrderable && priceQuote.isValid && acceptingOrders
   const cartKey = !isInquiryOnly && priceQuote.isValid
     ? buildCartKey(product.id, priceQuote.selectedOptions)
     : null
@@ -44,7 +51,7 @@ function ProductCard({
     !isInquiryOnly && !priceQuote.isValid && priceQuote.missingGroups.length === 0
 
   if (isInquiryOnly) {
-    const message = `استفسار بخصوص خدمة: ${product.name}\nأرغب في معرفة السعر والتفاصيل المتاحة.`
+    const message = `استفسار بخصوص خدمة: ${product.name}\nأرغب في معرفة تفاصيل الأسعار والتجهيز.`
     const whatsappHref = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`
 
     return (
@@ -55,19 +62,22 @@ function ProductCard({
         <div className="product-card__body">
           <span className={`product-card__availability ${isOrderable ? 'product-card__availability--inquiry' : 'product-card__availability--unavailable'}`}>
             <span className="product-card__availability-dot" aria-hidden="true" />
-            {isOrderable ? 'خدمة حسب الطلب' : 'غير متوفر حاليًا'}
+            {isOrderable ? 'سعر عند الطلب' : 'غير متاح حاليًا'}
           </span>
           <h3 className="product-card__name">{product.name}</h3>
           {product.description ? (
             <p className="product-card__description">{product.description}</p>
           ) : null}
+          {!acceptingOrders ? (
+            <p className="product-card__unavailable-note">{orderingBlockedMessage}</p>
+          ) : null}
         </div>
 
         <div className="product-card__footer">
           <p className="product-card__price" aria-live="polite">
-            <span className="product-card__price-prompt">{isOrderable ? 'السعر يُحدد عند الاستفسار' : 'غير متوفر حاليًا'}</span>
+            <span className="product-card__price-prompt">{isOrderable ? 'السعر حسب الطلب والتفاصيل' : 'غير متاح حاليًا'}</span>
           </p>
-          {isOrderable ? (
+          {isOrderable && acceptingOrders ? (
             <a
               className="product-card__add product-card__whatsapp"
               href={whatsappHref}
@@ -78,8 +88,8 @@ function ProductCard({
               <span>استفسار عبر واتساب</span>
             </a>
           ) : (
-            <button type="button" className="product-card__add" disabled>
-              <span>غير متوفر</span>
+            <button type="button" className="product-card__add" disabled aria-disabled="true">
+              <span>{!isOrderable ? 'غير متاح' : 'الطلبات مغلقة'}</span>
             </button>
           )}
         </div>
@@ -92,7 +102,11 @@ function ProductCard({
   }
 
   function handleAdd() {
-    if (!canAdd) return
+    if (!priceQuote.isValid || !isOrderable) return
+    if (!acceptingOrders) {
+      onAddToCart(product, { ...priceQuote, isValid: false, blockedByRestaurantStatus: true })
+      return
+    }
     onAddToCart(product, priceQuote)
   }
 
@@ -117,14 +131,14 @@ function ProductCard({
           className={`product-card__availability${isOrderable ? '' : ' product-card__availability--unavailable'}`}
         >
           <span className="product-card__availability-dot" aria-hidden="true" />
-          {isOrderable ? 'متوفر' : 'غير متوفر'}
+          {isOrderable ? 'متاح' : 'غير متاح'}
         </span>
         <h3 className="product-card__name">{product.name}</h3>
         {product.description ? (
           <p className="product-card__description">{product.description}</p>
         ) : null}
         {!isOrderable && categoryUnavailable ? (
-          <p className="product-card__unavailable-note">القسم غير متوفر حاليًا</p>
+          <p className="product-card__unavailable-note">القسم غير متاح للطلب</p>
         ) : null}
 
         <div className="product-card__options">
@@ -160,7 +174,7 @@ function ProductCard({
           ))}
 
           {!hasSizeGroup ? (
-            <p className="product-card__no-sizes">لا توجد أحجام متاحة</p>
+            <p className="product-card__no-sizes">لا يتطلب اختيار حجم</p>
           ) : null}
 
           {hasPriceError ? (
@@ -190,7 +204,7 @@ function ProductCard({
             </>
           ) : (
             <span className="product-card__price-prompt">
-              {!isOrderable ? 'غير متوفر' : hasPriceError ? 'السعر غير متاح' : missingPrompt}
+              {!isOrderable ? 'غير متاح' : hasPriceError ? 'السعر غير متاح' : missingPrompt}
             </span>
           )}
         </p>
@@ -215,7 +229,7 @@ function ProductCard({
               type="button"
               aria-label={`زيادة كمية ${itemLabel}`}
               onClick={handleIncrease}
-              disabled={!isOrderable}
+              disabled={!isOrderable || !acceptingOrders}
             >
               <PlusIcon />
             </button>
@@ -224,12 +238,13 @@ function ProductCard({
           <button
             type="button"
             className="product-card__add"
-            disabled={!canAdd}
+            disabled={!canAdd && !(priceQuote.isValid && isOrderable && !acceptingOrders)}
             aria-describedby={!priceQuote.isValid ? optionHelpId : undefined}
             onClick={handleAdd}
+            title={!acceptingOrders && isOrderable && priceQuote.isValid ? orderingBlockedMessage : undefined}
           >
             <PlusIcon />
-            <span>{isOrderable ? 'أضف للسلة' : 'غير متوفر'}</span>
+            <span>{!isOrderable ? 'غير متاح' : !acceptingOrders ? 'الطلبات مغلقة' : 'أضف للسلة'}</span>
           </button>
         )}
       </div>

@@ -172,3 +172,6 @@
   line-height: 1.6;
   text-align: center;
 }
+
+.checkout-form__closed{margin:0;padding:.8rem .9rem;border-radius:var(--radius-md);background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:.8125rem;line-height:1.7}
+.checkout-form__submit:disabled{opacity:.65;cursor:not-allowed}

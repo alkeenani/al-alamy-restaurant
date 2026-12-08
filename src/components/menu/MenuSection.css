@@ -54,3 +54,5 @@
   background-color: #fff7ed;
   color: #9a3412;
 }
+
+.menu-section__notice--closed{border-inline-start-color:#be123c;background-color:#fff1f2;color:#9f1239}

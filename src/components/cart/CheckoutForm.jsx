@@ -6,6 +6,7 @@ import {
 } from '../../lib/whatsapp.js'
 import { fetchPublicMenu } from '../../lib/menuApi.js'
 import { revalidateCartItems } from '../../lib/cart.js'
+import { fetchRestaurantSettings, DEFAULT_CLOSED_MESSAGE } from '../../lib/restaurantSettings.js'
 import { WhatsAppIcon } from '../common/Icons.jsx'
 import './CheckoutForm.css'
 
@@ -80,11 +81,14 @@ function validate(form) {
   return errors
 }
 
-function CheckoutForm({ items, onReplaceCart, showToast }) {
+function CheckoutForm({ items, onReplaceCart, showToast, restaurantStatus, refreshRestaurantStatus }) {
   const [form, setForm] = useState(() => ({ ...initialForm, ...(readSavedCustomerInfo() || {}) }))
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const statusState = restaurantStatus?.state || 'loading'
+  const closedMessage = restaurantStatus?.closedMessage || DEFAULT_CLOSED_MESSAGE
+  const orderingBlocked = statusState !== 'open'
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -127,15 +131,32 @@ function CheckoutForm({ items, onReplaceCart, showToast }) {
 
     setSubmitting(true)
     try {
+      // Mandatory fresh status check: fail closed when unknown/unreadable.
+      const statusResult = await fetchRestaurantSettings()
+      if (statusResult.error || !statusResult.data) {
+        const msg = 'تعذر التحقق من حالة المطعم الآن. لا يمكن إرسال الطلب قبل التأكد من فتح المطعم.'
+        showToast(msg, 'error')
+        setStatus(msg)
+        if (typeof refreshRestaurantStatus === 'function') void refreshRestaurantStatus({ silent: true })
+        return
+      }
+      if (statusResult.data.acceptingOrders !== true) {
+        const msg = statusResult.data.closedMessage || DEFAULT_CLOSED_MESSAGE
+        showToast(msg, 'error')
+        setStatus(msg)
+        if (typeof refreshRestaurantStatus === 'function') void refreshRestaurantStatus({ silent: true })
+        return
+      }
+
       const { data, error } = await fetchPublicMenu()
       if (error || !data) {
-        showToast('تعذر التحقق من أسعار الطلب الآن. حاول مرة أخرى.', 'error')
+        showToast('تعذر التحقق من أسعار/توفر المنتجات الآن. حاول مرة أخرى.', 'error')
         setStatus('')
         return
       }
 
       if (!items || items.length === 0) {
-        const msg = 'لا يمكن إرسال طلب فارغ. أضف منتجات إلى السلة.'
+        const msg = 'لا توجد عناصر في السلة. أضف منتجات قبل الإرسال.'
         showToast(msg, 'error')
         setStatus(msg)
         return
@@ -160,6 +181,23 @@ function CheckoutForm({ items, onReplaceCart, showToast }) {
         return
       }
 
+      // Re-check status immediately before constructing/opening WhatsApp.
+      const statusBeforeOpen = await fetchRestaurantSettings()
+      if (statusBeforeOpen.error || !statusBeforeOpen.data) {
+        const msg = 'تعذر التحقق من حالة المطعم قبل فتح واتساب. لم يتم إرسال الطلب.'
+        showToast(msg, 'error')
+        setStatus(msg)
+        if (typeof refreshRestaurantStatus === 'function') void refreshRestaurantStatus({ silent: true })
+        return
+      }
+      if (statusBeforeOpen.data.acceptingOrders !== true) {
+        const msg = statusBeforeOpen.data.closedMessage || DEFAULT_CLOSED_MESSAGE
+        showToast(msg, 'error')
+        setStatus(msg)
+        if (typeof refreshRestaurantStatus === 'function') void refreshRestaurantStatus({ silent: true })
+        return
+      }
+
       const validatedItems = validation.items
       const orderMessage = buildOrderMessageText({ customer: form, items: validatedItems })
       const whatsappUrl = buildWhatsAppUrl(
@@ -168,13 +206,12 @@ function CheckoutForm({ items, onReplaceCart, showToast }) {
       )
 
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
-      setStatus('تم تجهيز رسالة الطلب على واتساب. إذا لم تفتح المحادثة تلقائياً تأكد من السماح بالنوافذ المنبثقة في المتصفح ثم جرّب مرة أخرى.')
-      showToast('تم تجهيز الرسالة على واتساب.', 'success')
+      setStatus('تم تجهيز رسالة الطلب على واتساب. إذا لم تفتح النافذة الجديدة فاسمح للمتصفح بفتح النوافذ المنبثقة ثم حاول مرة أخرى.')
+      showToast('تم تجهيز الطلب على واتساب.', 'success')
     } finally {
       setSubmitting(false)
     }
   }
-
 
   return (
     <form
@@ -189,10 +226,18 @@ function CheckoutForm({ items, onReplaceCart, showToast }) {
           إكمال الطلب
         </h3>
         <p className="checkout-form__description">
-          اكتب بياناتك وبعدين هنفتح رسالة واتساب جاهزة بالطلب.
+          اكتب بياناتك وسنجهز رسالة الطلب على واتساب مباشرة.
         </p>
-        <p className="checkout-form__saved-note">بياناتك الأساسية يتم حفظها تلقائيًا لطلبك القادم.</p>
+        <p className="checkout-form__saved-note">بياناتك الأساسية يتم حفظها على هذا الجهاز فقط.</p>
       </div>
+
+      {orderingBlocked ? (
+        <p className="checkout-form__closed" role="status">
+          {statusState === 'loading'
+            ? 'جارٍ التحقق من حالة المطعم... لا يمكن إرسال الطلب الآن.'
+            : closedMessage}
+        </p>
+      ) : null}
 
       <div className="checkout-form__fields">
         <div
@@ -341,12 +386,12 @@ function CheckoutForm({ items, onReplaceCart, showToast }) {
         </div>
       </div>
 
-      <button type="submit" className="checkout-form__submit" disabled={submitting}>
+      <button type="submit" className="checkout-form__submit" disabled={submitting || orderingBlocked}>
         <WhatsAppIcon size={18} />
-        <span>{submitting ? 'جاري التحقق...' : 'إرسال الطلب عبر واتساب'}</span>
+        <span>{submitting ? 'جاري التحقق...' : orderingBlocked ? 'الطلبات مغلقة حاليًا' : 'إرسال الطلب عبر واتساب'}</span>
       </button>
       <p className="checkout-form__note">
-        بعد الضغط هتفتح رسالة جاهزة بالمعلومات. مش هنرسل الطلب لحد إلا بعد ما تضغط إرسال في واتساب.
+        سيتم التحقق من حالة المطعم والأسعار والتوفر قبل فتح واتساب. لن يتم إرسال الطلب إذا كان المطعم مغلقًا.
       </p>
       {status ? (
         <p className="checkout-form__status" role="status">
@@ -358,3 +403,4 @@ function CheckoutForm({ items, onReplaceCart, showToast }) {
 }
 
 export default CheckoutForm
+

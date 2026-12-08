@@ -3,11 +3,18 @@ import { restaurantInfo } from '../../data/siteInfo.js'
 import { CartIcon, LocationIcon } from '../common/Icons.jsx'
 import './Header.css'
 
-function Header({ cartCount, isCartOpen, cartTriggerRef, onOpenCart }) {
+function Header({ cartCount, isCartOpen, cartTriggerRef, onOpenCart, restaurantStatus }) {
+  const statusState = restaurantStatus?.state || 'loading'
   const cartLabel =
     cartCount > 0
-      ? `سلة المشتريات، ${cartCount} قطعة`
-      : 'سلة المشتريات، فارغة'
+      ? `فتح السلة، ${cartCount} عناصر`
+      : 'فتح السلة، السلة فارغة'
+  const statusLabel =
+    statusState === 'open'
+      ? 'مفتوح الآن'
+      : statusState === 'closed'
+        ? 'مغلق الآن'
+        : 'جارٍ التحقق'
 
   return (
     <header className="site-header">
@@ -16,7 +23,7 @@ function Header({ cartCount, isCartOpen, cartTriggerRef, onOpenCart }) {
           <img
             className="brand__logo"
             src={logo}
-            alt="شعار مطعم العالمي"
+            alt="شعار مطعم العلمي"
             width="52"
             height="52"
           />
@@ -26,6 +33,10 @@ function Header({ cartCount, isCartOpen, cartTriggerRef, onOpenCart }) {
           </div>
         </div>
         <div className="site-header__actions">
+          <p className={`site-header__status site-header__status--${statusState}`} aria-live="polite">
+            <span className="site-header__status-dot" aria-hidden="true" />
+            <span>{statusLabel}</span>
+          </p>
           <p className="site-header__location">
             <LocationIcon />
             <span>{restaurantInfo.location}</span>

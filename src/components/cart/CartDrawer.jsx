@@ -28,6 +28,8 @@ function CartDrawer({
   onBrowseMenu,
   showToast,
   returnFocusRef,
+  restaurantStatus,
+  refreshRestaurantStatus,
 }) {
   const drawerRef = useRef(null)
   const closeButtonRef = useRef(null)
@@ -105,6 +107,9 @@ function CartDrawer({
     return null
   }
 
+  const statusState = restaurantStatus?.state || 'loading'
+  const closedMessage = restaurantStatus?.closedMessage || ''
+
   return (
     <div className="cart-overlay" onClick={handleBackdropClick}>
       <aside
@@ -117,7 +122,7 @@ function CartDrawer({
       >
         <div className="cart-drawer__header">
           <div>
-            <p className="cart-drawer__eyebrow">طلبك</p>
+            <p className="cart-drawer__eyebrow">السلة</p>
             <h2 className="cart-drawer__title" id="cart-title">
               سلة المشتريات
             </h2>
@@ -146,6 +151,19 @@ function CartDrawer({
           </div>
         </div>
         <div className="cart-drawer__body">
+          {statusState === 'closed' ? (
+            <p className="cart-drawer__status-notice cart-drawer__status-notice--closed" role="status">
+              <strong>المطعم مغلق حاليًا.</strong> {closedMessage}
+            </p>
+          ) : null}
+          {statusState === 'unknown' || statusState === 'loading' ? (
+            <p className="cart-drawer__status-notice cart-drawer__status-notice--warning" role="status">
+              {statusState === 'loading'
+                ? 'جارٍ التحقق من حالة استقبال الطلبات...'
+                : 'تعذر التحقق من حالة المطعم الآن. لا يمكن إرسال الطلب قبل التأكد من فتح المطعم.'}
+            </p>
+          ) : null}
+
           {items.length === 0 ? (
             <div className="cart-empty">
               <span className="cart-empty__icon">
@@ -153,7 +171,7 @@ function CartDrawer({
               </span>
               <h3 className="cart-empty__title">السلة فارغة</h3>
               <p className="cart-empty__text">
-                أضف أصنافك المفضلة من المنيو ثم عد إلى هنا لإتمام الطلب.
+                اختر منتجاتك المفضلة من المنيو ثم أضفها إلى السلة لإكمال الطلب.
               </p>
               <button
                 type="button"
@@ -178,7 +196,7 @@ function CartDrawer({
               </ul>
               <div className="cart-summary">
                 <div className="cart-summary__row">
-                  <span>عدد القطع</span>
+                  <span>عدد العناصر</span>
                   <span>{itemCount}</span>
                 </div>
                 <div className="cart-summary__total">
@@ -186,7 +204,7 @@ function CartDrawer({
                   <strong>{formatPrice(total)}</strong>
                 </div>
                 <p className="cart-summary__note">
-                  الأسعار تجريبية وستُحدّث لاحقاً.
+                  الأسعار بالجنيه المصري.
                 </p>
               </div>
               <CheckoutForm
@@ -194,6 +212,8 @@ function CartDrawer({
                 total={total}
                 onReplaceCart={onReplaceCart}
                 showToast={showToast}
+                restaurantStatus={restaurantStatus}
+                refreshRestaurantStatus={refreshRestaurantStatus}
               />
             </>
           )}
